@@ -359,9 +359,11 @@ Runtime developers keep the same `CheckMetadataHash` in every pipeline. Extensio
 
 Format 1, mode 1 on extension version 0, and every existing signer keep working. The rollout is:
 
-1. Implementation in `merkleized-metadata`, `substrate-wasm-builder` and `frame-metadata-hash-extension`, and the `implicit` change in sp-runtime ([sdk#13822]). That change breaks custom `implicit` overrides at compile time.
-2. Fellowship runtimes upgrade. The new runtimes build both hashes and reject mode 1 on extension version 1 and above. Wallet developers need notice of the mode 1 rejection before the upgrade.
-3. Online libraries and signers adopt format 2 at their own pace.
+1. The `implicit` change in sp-runtime ([sdk#13822]), with which runtimes reject mode 1 on extension version 1 and above. It breaks custom `implicit` overrides at compile time.
+2. Fellowship runtimes upgrade to an SDK with this change.
+3. Implementation in `merkleized-metadata`, `substrate-wasm-builder` and `frame-metadata-hash-extension`.
+4. Fellowship runtimes upgrade again and build both hashes.
+5. Online libraries and signers adopt format 2 at their own pace.
 
 Chains outside the Fellowship need matching versions of `substrate-wasm-builder` and `frame-metadata-hash-extension` and need to serve metadata V16. Chains with a single pipeline gain only the fix for problem 2, and many may stay on format 1.
 
