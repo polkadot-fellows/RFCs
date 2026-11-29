@@ -361,7 +361,7 @@ Format 1, mode 1 on extension version 0, and every existing signer keep working.
 
 1. The `implicit` change in sp-runtime ([sdk#13822]), with which runtimes reject mode 1 on extension version 1 and above. It breaks custom `implicit` overrides at compile time.
 2. Fellowship runtimes upgrade to an SDK with this change.
-3. Implementation in `merkleized-metadata`, `substrate-wasm-builder` and `frame-metadata-hash-extension`.
+3. Implementation in `merkleized-metadata`, `substrate-wasm-builder` and `frame-metadata-hash-extension`, and the identifier check in the sp-runtime metadata builder ([sp-runtime][sdk-push-ext]).
 4. Fellowship runtimes upgrade again and build both hashes.
 5. Online libraries and signers adopt format 2 at their own pace.
 
