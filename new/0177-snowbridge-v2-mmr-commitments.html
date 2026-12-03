@@ -1,0 +1,498 @@
+
+<!DOCTYPE HTML>
+<html lang="en" class="polkadot" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>RFC-0177: JAM-Ready Snowbridge Message Commitments - Polkadot Fellowship RFCs</title>
+
+
+        <!-- Custom HTML head -->
+        
+        <meta name="description" content="An online book of RFCs approved or proposed within the Polkadot Fellowship.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon.svg">
+        <link rel="shortcut icon" href="../favicon.png">
+        <link rel="stylesheet" href="../css/variables.css">
+        <link rel="stylesheet" href="../css/general.css">
+        <link rel="stylesheet" href="../css/chrome.css">
+        <link rel="stylesheet" href="../css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="../fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" href="../highlight.css">
+        <link rel="stylesheet" href="../tomorrow-night.css">
+        <link rel="stylesheet" href="../ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/polkadot.css">
+
+    </head>
+    <body class="sidebar-visible no-js">
+    <div id="body-container">
+        <!-- Provide site root to javascript -->
+        <script>
+            var path_to_root = "../";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "polkadot" : "polkadot";
+        </script>
+
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            var theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            var html = document.querySelector('html');
+            html.classList.remove('polkadot')
+            html.classList.add(theme);
+            var body = document.querySelector('body');
+            body.classList.remove('no-js')
+            body.classList.add('js');
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            var body = document.querySelector('body');
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            body.classList.remove('sidebar-visible');
+            body.classList.add("sidebar-" + sidebar);
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <div class="sidebar-scrollbox">
+                <ol class="chapter"><li class="chapter-item expanded affix "><a href="../introduction.html">Introduction</a></li><li class="spacer"></li><li class="chapter-item expanded affix "><li class="part-title">Newly Proposed</li><li class="chapter-item expanded "><a href="../new/0177-snowbridge-v2-mmr-commitments.html" class="active">RFC-0177: JAM-Ready Snowbridge Message Commitments</a></li><li class="spacer"></li><li class="chapter-item expanded affix "><li class="part-title">Proposed</li><li class="chapter-item expanded "><a href="../proposed/0000-pq_accounts.html">RFC-0000: Hash-based and hybrid post-quantum accounts (DRAFT)</a></li><li class="chapter-item expanded "><a href="../proposed/0176-merkleized-metadata-v2.html">RFC-0176: Merkleized Metadata V2</a></li><li class="spacer"></li><li class="chapter-item expanded affix "><li class="part-title">Approved</li><li class="chapter-item expanded "><a href="../approved/0001-agile-coretime.html">RFC-1: Agile Coretime</a></li><li class="chapter-item expanded "><a href="../approved/0005-coretime-interface.html">RFC-5: Coretime Interface</a></li><li class="chapter-item expanded "><a href="../approved/0007-system-collator-selection.html">RFC-0007: System Collator Selection</a></li><li class="chapter-item expanded "><a href="../approved/0008-parachain-bootnodes-dht.html">RFC-0008: Store parachain bootnodes in relay chain DHT</a></li><li class="chapter-item expanded "><a href="../approved/0009-improved-net-light-client-requests.html">RFC-0009: Improved light client requests networking protocol</a></li><li class="chapter-item expanded "><a href="../approved/0010-burn-coretime-revenue.html">RFC-0010: Burn Coretime Revenue</a></li><li class="chapter-item expanded "><a href="../approved/0012-process-for-adding-new-collectives.html">RFC-0012: Process for Adding New System Collectives</a></li><li class="chapter-item expanded "><a href="../approved/0013-prepare-blockbuilder-and-core-runtime-apis-for-mbms.html">RFC-0013: Prepare Core runtime API for MBMs</a></li><li class="chapter-item expanded "><a href="../approved/0014-improve-locking-mechanism-for-parachains.html">RFC-0014: Improve locking mechanism for parachains</a></li><li class="chapter-item expanded "><a href="../approved/0017-coretime-market-redesign.html">RFC-0017: Coretime Market Redesign</a></li><li class="chapter-item expanded "><a href="../approved/0022-adopt-encointer-runtime.html">RFC-0022: Adopt Encointer Runtime</a></li><li class="chapter-item expanded "><a href="../approved/0026-sassafras-consensus.html">RFC-0026: Sassafras Consensus Protocol</a></li><li class="chapter-item expanded "><a href="../approved/0032-minimal-relay.html">RFC-0032: Minimal Relay</a></li><li class="chapter-item expanded "><a href="../approved/0042-extrinsics-state-version.html">RFC-0042: Add System version that replaces StateVersion on RuntimeVersion</a></li><li class="chapter-item expanded "><a href="../approved/0043-storage-proof-size-hostfunction.html">RFC-0043: Introduce storage_proof_size Host Function for Improved Parachain Block Utilization</a></li><li class="chapter-item expanded "><a href="../approved/0045-nft-deposits-asset-hub.html">RFC-0045: Lowering NFT Deposits on Asset Hub</a></li><li class="chapter-item expanded "><a href="../approved/0047-assignment-of-availability-chunks.html">RFC-0047: Assignment of availability chunks to validators</a></li><li class="chapter-item expanded "><a href="../approved/0048-session-keys-runtime-api.html">RFC-0048: Generate ownership proof for SessionKeys</a></li><li class="chapter-item expanded "><a href="../approved/0050-fellowship-salaries.html">RFC-0050: Fellowship Salaries</a></li><li class="chapter-item expanded "><a href="../approved/0056-one-transaction-per-notification.html">RFC-0056: Enforce only one transaction per notification</a></li><li class="chapter-item expanded "><a href="../approved/0059-nodes-capabilities-discovery.html">RFC-0059: Add a discovery mechanism for nodes based on their capabilities</a></li><li class="chapter-item expanded "><a href="../approved/0078-merkleized-metadata.html">RFC-0078: Merkleized Metadata</a></li><li class="chapter-item expanded "><a href="../approved/0084-general-transaction-extrinsic-format.html">RFC-0084: General transactions in extrinsic format</a></li><li class="chapter-item expanded "><a href="../approved/0091-dht-record-creation-time.html">RFC-0091: DHT Authority discovery record creation time</a></li><li class="chapter-item expanded "><a href="../approved/0097-unbonding_queue.html">RFC-0097: Unbonding Queue</a></li><li class="chapter-item expanded "><a href="../approved/0099-transaction-extension-version.html">RFC-0099: Introduce a transaction extension version</a></li><li class="chapter-item expanded "><a href="../approved/0100-xcm-multi-type-asset-transfer.html">RFC-0100: New XCM instruction: InitiateAssetsTransfer</a></li><li class="chapter-item expanded "><a href="../approved/0101-xcm-transact-remove-max-weight-param.html">RFC-0101: XCM Transact remove require_weight_at_most parameter</a></li><li class="chapter-item expanded "><a href="../approved/0103-introduce-core-index-commitment.html">RFC-0103:  Introduce a CoreIndex commitment and a SessionIndex field in candidate receipts</a></li><li class="chapter-item expanded "><a href="../approved/0105-xcm-improved-fee-mechanism.html">RFC-0105: XCM improved fee mechanism</a></li><li class="chapter-item expanded "><a href="../approved/0107-xcm-execution-hints.html">RFC-0107: XCM Execution hints</a></li><li class="chapter-item expanded "><a href="../approved/0108-xcm-remove-testnet-ids.html">RFC-0108: Remove XCM testnet NetworkIds</a></li><li class="chapter-item expanded "><a href="../approved/0122-alias-origin-on-asset-transfers.html">RFC-0122: Asset transfers can alias XCM origin on destination to original origin</a></li><li class="chapter-item expanded "><a href="../approved/0123-pending-code-as-storage-location-for-runtime-upgrades.html">RFC-0123: Introduce :pending_code as intermediate storage key for the runtime code</a></li><li class="chapter-item expanded "><a href="../approved/0125-xcm-asset-metadata.html">RFC-0125: XCM Asset Metadata</a></li><li class="chapter-item expanded "><a href="../approved/0126-introduce-pvq.html">RFC-0126: Introduce PVQ (PolkaVM Query)</a></li><li class="chapter-item expanded "><a href="../approved/0135-compressed-blob-prefixes.html">RFC-0135: Compressed Blob Prefixes</a></li><li class="chapter-item expanded "><a href="../approved/0139-faster-erasure-coding.html">RFC-0139: Faster Erasure Coding</a></li><li class="chapter-item expanded "><a href="../approved/0145-remove-unnecessary-allocator-usage.html">RFC-0145: Remove the host-side runtime memory allocator</a></li><li class="chapter-item expanded "><a href="../approved/0146-deflationary-fee-proposal.html">RFC-0146: Deflationary Transaction Fee Model for the Relay Chain and its System Parachains</a></li><li class="chapter-item expanded "><a href="../approved/0149-rfc-1-renewal-adjustment.html">RFC-0149: Renewal Adjustment</a></li><li class="chapter-item expanded "><a href="../approved/0150-voting-while-delegating.html">RFC-150: Allow Voting While Delegating</a></li><li class="chapter-item expanded "><a href="../approved/0156-bls-signatures.html">RFC-0156: Add BLS12-381 Host Functions</a></li><li class="chapter-item expanded "><a href="../approved/0163-ec-host-functions.html">RFC-0163: Elliptic Curves Host Functions</a></li><li class="chapter-item expanded "><a href="../approved/0166-snowbridge-emergency-pause-pallet.html">RFC-0166: Snowbridge Emergency Pause Pallet</a></li><li class="chapter-item expanded "><a href="../approved/0167-snowbridge-circuit-breakers.html">RFC-0167: Snowbridge Circuit Breakers</a></li><li class="chapter-item expanded "><a href="../approved/0174-light-client-extrinsics-inclusion-proof.html">RFC-0174: Light client extrinsics-trie inclusion proof request</a></li><li class="spacer"></li><li class="chapter-item expanded affix "><li class="part-title">Stale</li><li class="chapter-item expanded "><a href="../stale/0000-pre-elves_soft.html">RFC-0000: Pre-ELVES soft concensus</a></li><li class="chapter-item expanded "><a href="../stale/0000-rewards.html">RFC-0000: Validator Rewards</a></li><li class="chapter-item expanded "><a href="../stale/0074-stateful-multisig-pallet.html">RFC-0074: Stateful Multisig Pallet</a></li><li class="chapter-item expanded "><a href="../stale/0102-offchain-parachain-runtime-upgrades.html">RFC-0000: Feature Name Here</a></li><li class="chapter-item expanded "><a href="../stale/0104-stale-nomination-reward-curve.html">RFC-0104: Stale Nomination Reward Curve</a></li><li class="chapter-item expanded "><a href="../stale/0106-xcm-remove-fees-mode.html">RFC-0106: Remove XCM fees mode</a></li><li class="chapter-item expanded "><a href="../stale/0111-pure-proxy-replication.html">RFC-0111: Pure Proxy Replication</a></li><li class="chapter-item expanded "><a href="../stale/0112-compress-state-response-message-in-state-sync.html">RFC-0112: Compress the State Response Message in State Sync</a></li><li class="chapter-item expanded "><a href="../stale/0117-unbrick-collective.html">RFC-0117: The Unbrick Collective</a></li><li class="chapter-item expanded "><a href="../stale/0124-extrinsic-version-5.html">RFC-0124: Extrinsic version 5</a></li><li class="chapter-item expanded "><a href="../stale/0138-invulnerable-collator-election.html">RFC-0138: Election mechanism for invulnerable collators on system chains</a></li><li class="chapter-item expanded "><a href="../stale/0154-multi-slot-aura.html">RFC-0154: AURA Multi-Slot Collation </a></li><li class="chapter-item expanded "><a href="../stale/0158-storage-proof-size-v2.html">RFC-0158: Storage Proof Size Host Function Version 2</a></li><li class="chapter-item expanded "><a href="../stale/0160-pub-sub-mechanism.html">RFC-0160: PubSub Mechanism</a></li><li class="chapter-item expanded "><a href="../stale/0164-aura-allow-anyone-to-author-blocks.html">RFC-0164: Aura: Allow anyone to produce blocks after a downtime</a></li><li class="chapter-item expanded "><a href="../stale/0171-asset-based-storage-deposit-payments.html">RFC-0171: Asset-Based Storage Deposit Payments</a></li><li class="chapter-item expanded "><a href="../stale/0172-eth-rpc-compatibility-pallet-revive.html">RFC-0172: Ethereum JSON-RPC compatibility standard for pallet-revive</a></li><li class="chapter-item expanded "><a href="../stale/0175-on-demand-coretime-as-core-scheduling.html">RFC-0175: On-demand Coretime as Core Scheduling</a></li><li class="chapter-item expanded "><a href="../stale/xxxx-improve-the-security-of-proof-of-possession.html">RFC-XXXX: Adding customized mandatory context to proof of possession statement</a></li></ol>
+            </div>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle"></div>
+        </nav>
+
+        <!-- Track and set sidebar scroll position -->
+        <script>
+            var sidebarScrollbox = document.querySelector('#sidebar .sidebar-scrollbox');
+            sidebarScrollbox.addEventListener('click', function(e) {
+                if (e.target.tagName === 'A') {
+                    sessionStorage.setItem('sidebar-scroll', sidebarScrollbox.scrollTop);
+                }
+            }, { passive: true });
+            var sidebarScrollTop = sessionStorage.getItem('sidebar-scroll');
+            sessionStorage.removeItem('sidebar-scroll');
+            if (sidebarScrollTop) {
+                // preserve sidebar scroll position when navigating via links within sidebar
+                sidebarScrollbox.scrollTop = sidebarScrollTop;
+            } else {
+                // scroll sidebar to current active section when navigating via "next/previous chapter" buttons
+                var activeSection = document.querySelector('#sidebar .active');
+                if (activeSection) {
+                    activeSection.scrollIntoView({ block: 'center' });
+                }
+            }
+        </script>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="polkadot">Polkadot</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Polkadot Fellowship RFCs</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <p><a href="https://github.com/polkadot-fellows/RFCs/pull/177">(source)</a></p>
+<p><strong>Table of Contents</strong></p>
+<ul>
+<li><a href="#rfc-0177-jam-ready-snowbridge-message-commitments">RFC-0177: JAM-Ready Snowbridge Message Commitments</a>
+<ul>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#motivation">Motivation</a>
+<ul>
+<li><a href="#how-pe-messages-are-proven-today">How P→E messages are proven today</a></li>
+<li><a href="#why-this-breaks-under-elastic-scaling-and-jam">Why this breaks under elastic scaling and JAM</a></li>
+<li><a href="#requirements">Requirements</a></li>
+</ul>
+</li>
+<li><a href="#stakeholders">Stakeholders</a></li>
+<li><a href="#explanation">Explanation</a>
+<ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#bridge-hub-changes">Bridge Hub changes</a></li>
+<li><a href="#ethereum-changes">Ethereum changes</a></li>
+<li><a href="#v1-messages">V1 messages</a></li>
+<li><a href="#rollout">Rollout</a></li>
+</ul>
+</li>
+<li><a href="#drawbacks">Drawbacks</a></li>
+<li><a href="#testing-security-and-privacy">Testing, Security, and Privacy</a>
+<ul>
+<li><a href="#testing">Testing</a></li>
+<li><a href="#security">Security</a></li>
+<li><a href="#privacy">Privacy</a></li>
+</ul>
+</li>
+<li><a href="#performance-ergonomics-and-compatibility">Performance, Ergonomics, and Compatibility</a>
+<ul>
+<li><a href="#performance">Performance</a></li>
+<li><a href="#ergonomics">Ergonomics</a></li>
+<li><a href="#compatibility">Compatibility</a></li>
+</ul>
+</li>
+<li><a href="#prior-art-and-references">Prior Art and References</a></li>
+<li><a href="#unresolved-questions">Unresolved Questions</a>
+<ul>
+<li><a href="#alternative-considered-walking-parent-hashes-back-from-a-provable-head">Alternative considered: walking parent hashes back from a provable head</a></li>
+</ul>
+</li>
+<li><a href="#future-directions-and-related-material">Future Directions and Related Material</a></li>
+</ul>
+</li>
+</ul>
+<h1 id="rfc-0177-jam-ready-snowbridge-message-commitments"><a class="header" href="#rfc-0177-jam-ready-snowbridge-message-commitments">RFC-0177: JAM-Ready Snowbridge Message Commitments</a></h1>
+<div class="table-wrapper"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Start Date</strong></td><td>2026-11-19</td></tr>
+<tr><td><strong>Description</strong></td><td>A dependency for JAM: commit to all Snowbridge V2 outbound messages in a Merkle Mountain Range whose root is in every Bridge Hub header, so P→E messages no longer depend on every Bridge Hub header being provable.</td></tr>
+<tr><td><strong>Authors</strong></td><td>Snowbridge team</td></tr>
+</tbody></table>
+</div>
+<h2 id="summary"><a class="header" href="#summary">Summary</a></h2>
+<p>Snowbridge is the trustless bridge between Polkadot and Ethereum. For it to keep working through the move to JAM, its Polkadot→Ethereum (P→E) proofs must stop assuming that every Bridge Hub header is individually recorded on the relay chain. Today Snowbridge proves a P→E message on Ethereum by showing that the Bridge Hub header of the block that committed it is in the relay chain's <code>paras.heads</code> at a BEEFY-finalized relay block. That assumption already fails under elastic scaling, where several Bridge Hub blocks are included per relay block and only the last head is recorded. Under JAM, there is even less guarantee that each parachain header is recorded somewhere provable. This RFC removes the assumption. Migrating Polkadot to JAM therefore depends on it: without it, the move to JAM would break P→E delivery on Snowbridge. It is also needed before Bridge Hub can enable elastic scaling, the closest Polkadot 2.x step toward JAM-style execution.</p>
+<p>The change adds a third commitment to the Bridge Hub header digest, <code>SnowbridgeV2Mmr</code>. It holds the root of a Merkle Mountain Range (MMR) over every V2 message commitment Bridge Hub has made, and it goes into every Bridge Hub block. Any one provable Bridge Hub header, normally the latest one, can then prove any past V2 message, however Bridge Hub blocks are batched, skipped or recorded by the layer underneath. When JAM arrives, only the outer &quot;header → finality&quot; proof changes. The message commitment scheme defined here stays as it is. The existing V1 and V2 digest items and their verification paths are kept. This RFC covers the on-chain changes to the Bridge Hub pallets and the Ethereum Gateway contracts. Off-chain components such as relayers are only described where they affect the on-chain interface.</p>
+<h2 id="motivation"><a class="header" href="#motivation">Motivation</a></h2>
+<p>Polkadot is moving toward JAM, where parachains run as a service on cores and blocks are processed in batches. Under that model, a design that needs every Bridge Hub header to be individually provable from the relay chain is fragile. Snowbridge's P→E path has exactly that dependency today. It is the single biggest Snowbridge blocker for JAM, and it already shows up now as a blocker for elastic scaling on Bridge Hub.</p>
+<h3 id="how-pe-messages-are-proven-today"><a class="header" href="#how-pe-messages-are-proven-today">How P→E messages are proven today</a></h3>
+<p>In every Bridge Hub block that commits outbound V2 messages, <code>snowbridge-pallet-outbound-queue-v2</code> builds a binary Merkle tree (Keccak256) over the ABI-encoded messages and adds its root to the header as <code>DigestItem::Other(SnowbridgeDigestItem::SnowbridgeV2(root))</code>. V1 does the same with <code>SnowbridgeDigestItem::Snowbridge(root)</code>.</p>
+<p>To dispatch a message on Ethereum, <code>Gateway.v2_submit</code> checks this chain of proofs (<code>Verification.verifyCommitment</code>):</p>
+<ol>
+<li>The message is a leaf of the per-block messages tree, whose root is <code>commitment</code>.</li>
+<li><code>commitment</code> appears in the digest of a supplied Bridge Hub <code>ParachainHeader</code>.</li>
+<li><code>keccak256(paraId ++ encode(header))</code> is a leaf of the parachain heads Merkle tree, whose root is the <code>leaf_extra</code> of a relay chain BEEFY MMR leaf (<code>ParaHeadsRootProvider</code>, built from <code>Paras::sorted_para_heads()</code>).</li>
+<li>That MMR leaf is in the relay chain MMR whose root, <code>latestMMRRoot</code>, is held by <code>BeefyClient</code>.</li>
+</ol>
+<p>Step 3 requires the header holding the commitment to be the head stored in <code>paras.heads</code> at some relay block. Without elastic scaling, every Bridge Hub block is included on its own and passes through <code>paras.heads</code>, so every commitment can be proven.</p>
+<h3 id="why-this-breaks-under-elastic-scaling-and-jam"><a class="header" href="#why-this-breaks-under-elastic-scaling-and-jam">Why this breaks under elastic scaling and JAM</a></h3>
+<p>With elastic scaling (<code>BLOCK_PROCESSING_VELOCITY &gt; 1</code>), Bridge Hub may produce several blocks per relay chain block, and several candidates can be included in one relay block. <code>paras.heads</code> only records the head of the last one. Earlier blocks are finalized (they are ancestors of a finalized head) but their headers never appear in <code>paras.heads</code>, so step 3 cannot be done for them. Any V1 or V2 message committed in such a block is stuck: valid and finalized, but not provable on Ethereum. Because of this, elastic scaling is currently disabled for Bridge Hub.</p>
+<p>JAM generalises the same pattern. Parachain execution becomes work packages processed on cores, and there is no guarantee that each individual Bridge Hub header is recorded in a place an Ethereum light client can prove against. What JAM can reasonably be expected to provide is a provable commitment to <em>some</em> recent Bridge Hub state. Snowbridge therefore needs a commitment scheme where one recent provable Bridge Hub header is enough to prove every message committed before it. Doing this before JAM means Snowbridge does not block JAM migration timelines, and in the meantime Bridge Hub can enable elastic scaling.</p>
+<h3 id="requirements"><a class="header" href="#requirements">Requirements</a></h3>
+<ul>
+<li>Every V2 message committed on Bridge Hub MUST be provable on Ethereum from any later Bridge Hub header that is provable through the BEEFY light client, even if the header of the block that committed the message is not, so the scheme carries over unchanged to JAM.</li>
+<li>Proof cost on Ethereum SHOULD grow at most logarithmically with the number of commitments, and SHOULD NOT depend on how many Bridge Hub blocks were skipped.</li>
+<li>Existing V1 and V2 commitments and their verification paths MUST keep working, so the change can be rolled out without a flag day.</li>
+<li>Ethereum MUST NOT need to verify Substrate-specific hashing (Blake2) or trie proofs.</li>
+</ul>
+<h2 id="stakeholders"><a class="header" href="#stakeholders">Stakeholders</a></h2>
+<ul>
+<li><strong>Snowbridge maintainers</strong>, who implement and operate the Bridge Hub and Gateway changes.</li>
+<li><strong>JAM implementers and the Polkadot Fellowship</strong>, for whom Snowbridge is a system-level bridge that has to keep working through the JAM migration, and who want elastic scaling enabled on Bridge Hub in the meantime.</li>
+<li><strong>Snowbridge relayers</strong>, who need to generate a new proof shape for P→E messages.</li>
+<li><strong>Snowbridge users and integrators</strong>, who benefit from lower P→E latency once Bridge Hub can use elastic scaling, and see no interface change.</li>
+<li><strong>Polkadot OpenGov</strong>, which approves the Bridge Hub runtime upgrade and the Gateway upgrade.</li>
+</ul>
+<h2 id="explanation"><a class="header" href="#explanation">Explanation</a></h2>
+<h3 id="overview"><a class="header" href="#overview">Overview</a></h3>
+<pre><code>message ──(per-block merkle proof, unchanged)──▶ messagesRoot_k        (block k, maybe skipped)
+messagesRoot_k ──▶ MMR leaf_k ──(MMR proof)──▶ mmrRoot_n               (block n ≥ k, in paras.heads)
+mmrRoot_n ∈ digest(header_n) ──(paras heads proof + BEEFY MMR proof, unchanged)──▶ BeefyClient
+</code></pre>
+<p>The Bridge Hub MMR adds one link between the existing per-block messages tree and the existing header proof. The per-block tree, header encoding, parachain heads proof and BEEFY MMR proof are unchanged.</p>
+<h3 id="bridge-hub-changes"><a class="header" href="#bridge-hub-changes">Bridge Hub changes</a></h3>
+<h4 id="new-digest-item"><a class="header" href="#new-digest-item">New digest item</a></h4>
+<p><code>snowbridge_core::digest_item::SnowbridgeDigestItem</code> gets a new variant:</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub enum SnowbridgeDigestItem {
+	#[codec(index = 0)]
+	Snowbridge(H256),
+	#[codec(index = 1)]
+	SnowbridgeV2(H256),
+	/// Root of the MMR over all Snowbridge V2 message commitments.
+	#[codec(index = 2)]
+	SnowbridgeV2Mmr(H256),
+}
+<span class="boring">}</span></code></pre></pre>
+<p>It is added as <code>DigestItem::Other</code>, like the existing variants. Its encoding is <code>0x02 ++ mmr_root</code>, 33 bytes, so the Ethereum digest scan can tell it apart from V1 (<code>0x00</code>) and V2 (<code>0x01</code>).</p>
+<h4 id="mmr-maintained-by-the-outbound-queue"><a class="header" href="#mmr-maintained-by-the-outbound-queue">MMR maintained by the outbound queue</a></h4>
+<p><code>snowbridge-pallet-outbound-queue-v2</code> keeps an append-only MMR. Each leaf stands for one Bridge Hub block that committed V2 messages.</p>
+<ul>
+<li>
+<p><strong>Leaf content.</strong> The leaf for block <code>k</code> is</p>
+<pre><code>leaf_k = keccak256(abi.encode(uint8 version, uint32 blockNumber, bytes32 messagesRoot))
+</code></pre>
+<p>with <code>version = 0</code>, <code>blockNumber = k</code> and <code>messagesRoot</code> the same root that is put in the <code>SnowbridgeV2</code> digest of block <code>k</code>. The block number is not needed for security. It lets relayers and auditors map a leaf to its block, and the contract can emit it. The version byte leaves room to change the leaf format later. The leaf preimage is 96 bytes and an MMR inner node preimage is 64 bytes, so a leaf can never be passed off as an inner node.</p>
+</li>
+<li>
+<p><strong>Hashing and node merging.</strong> The MMR MUST use Keccak256 and the same <code>mmr-lib</code> node merging and peak bagging as the relay chain BEEFY MMR (<code>sp-mmr-primitives</code>). Proofs then reduce to an ordered list of siblings with order bits, which the existing <code>MMRProof.sol</code> library already checks for the BEEFY MMR.</p>
+</li>
+<li>
+<p><strong>Append rule.</strong> In <code>commit()</code>, when at least one message was committed in the block (<code>count &gt; 0</code>), the pallet appends <code>leaf_k</code> to the MMR after building <code>messagesRoot</code>. Blocks without messages do not add a leaf. This keeps the MMR, and therefore proof sizes, in line with message volume instead of block count. Block count grows a lot faster with elastic scaling.</p>
+</li>
+<li>
+<p><strong>Root in every block.</strong> From the first appended leaf on, <code>on_finalize</code> MUST add <code>SnowbridgeV2Mmr(mmr_root)</code> to the header digest of <strong>every</strong> Bridge Hub block, including blocks that commit no messages. This is the key property: whichever header ends up in <code>paras.heads</code> carries the current root, and proves every earlier commitment. If the root were only added in blocks with messages, a quiet block could become the provable head and the problem would come back.</p>
+</li>
+<li>
+<p><strong>Storage.</strong> On-chain, the pallet stores the leaf count and the current peaks, at most <code>⌈log2(leaves)⌉ + 1</code> hashes. That is all that is needed to append and compute the root. Like <code>pallet-mmr</code>, it writes all nodes to the offchain database through the offchain indexing API, so nodes with indexing enabled can serve proofs. The full MMR can also be rebuilt from the <code>MessagesCommitted</code> event history, so proofs do not depend on any single node's offchain database (see Unresolved Questions).</p>
+</li>
+<li>
+<p><strong>Events.</strong> A new event <code>MessagesCommittedToMmr { block_number, leaf_index, messages_root, mmr_root }</code> is emitted when a leaf is appended. The existing <code>MessagesCommitted</code> event stays the same, so indexers that use it are not affected.</p>
+</li>
+<li>
+<p><strong>Runtime API.</strong> <code>OutboundQueueV2Api</code> gets <code>prove_message_mmr(leaf_index: u64, at_leaf_count: u64) -&gt; Option&lt;MmrProof&gt;</code>. It returns a proof for <code>leaf_index</code> against the MMR as it was when it had <code>at_leaf_count</code> leaves, the same idea as <code>pallet-mmr</code>'s historical proofs. The relayer calls it with the leaf count of the Bridge Hub block it is anchoring to. The existing <code>prove_message</code>, which gives the proof from a message to its block's <code>messagesRoot</code>, does not change.</p>
+</li>
+</ul>
+<p><code>pallet-mmr</code> itself is not reused as an instance. It appends a leaf in <code>on_initialize</code> of every block, which does not fit the append rule above. It also keeps its root in storage instead of the digest. The pallet SHOULD reuse <code>sp-mmr-primitives</code> / <code>mmr-lib</code> for the MMR logic, so the node format is the same one the Ethereum side already verifies.</p>
+<h4 id="weight-and-pov"><a class="header" href="#weight-and-pov">Weight and PoV</a></h4>
+<p>Appending a leaf costs at most <code>log2(leaves)</code> Keccak merges plus a read and write of the peaks (about 1 KiB at most). Adding the digest in a block without messages costs one read of the peaks. <code>commit()</code> and <code>on_initialize</code> weights MUST be re-benchmarked. The extra cost is O(log n) and small next to the existing per-block Merkle tree build. Each Bridge Hub header grows by 35 bytes (digest item tag, compact length, variant byte, hash).</p>
+<h3 id="ethereum-changes"><a class="header" href="#ethereum-changes">Ethereum changes</a></h3>
+<h4 id="verification-library"><a class="header" href="#verification-library">Verification library</a></h4>
+<ul>
+<li>
+<p>Add <code>DIGEST_ITEM_OTHER_SNOWBRIDGE_V2_MMR = 0x02</code>, and generalise <code>isCommitmentInHeaderDigest</code> to take the expected variant byte instead of an <code>isV2</code> flag. The existing callers pass <code>0x00</code> / <code>0x01</code>.</p>
+</li>
+<li>
+<p>Add the proof type:</p>
+<pre><code class="language-solidity">struct MessagesMMRProof {
+    // Bridge Hub block number that committed the message's messagesRoot
+    uint32 blockNumber;
+    // Sibling hashes from the leaf up to the bagged MMR root
+    bytes32[] proof;
+    // Order bitfield, same semantics as BeefyClient MMR proofs
+    uint256 proofOrder;
+}
+</code></pre>
+</li>
+<li>
+<p>Add <code>MMRProof.computeRoot(leafHash, proof, proofOrder) returns (bytes32)</code>, which folds the proof and returns the result. The existing <code>verifyLeafProof</code> becomes a wrapper around it. The <code>MAXIMUM_PROOF_SIZE</code> limit still applies.</p>
+</li>
+</ul>
+<h4 id="gateway"><a class="header" href="#gateway">Gateway</a></h4>
+<p>Add a new entry point next to <code>v2_submit</code>:</p>
+<pre><code class="language-solidity">function v2_submitMMR(
+    InboundMessageV2 calldata message,
+    bytes32[] calldata leafProof,                       // message -&gt; messagesRoot (unchanged format)
+    Verification.MessagesMMRProof calldata mmrProof,    // messagesRoot -&gt; mmrRoot
+    Verification.Proof calldata headerProof,            // mmrRoot -&gt; BEEFY (unchanged format)
+    bytes32 rewardAddress
+) external nonreentrant;
+</code></pre>
+<p>It MUST:</p>
+<ol>
+<li>Revert with <code>InvalidNonce</code> if <code>message.nonce</code> is already set in <code>inboundNonce</code>, then set it. The bitmap is the one <code>v2_submit</code> uses, so a message can be dispatched only once whichever path is used.</li>
+<li>Compute <code>messagesRoot = MerkleProof.processProof(leafProof, keccak256(abi.encode(message)))</code>, as <code>v2_submit</code> does.</li>
+<li>Compute <code>mmrLeaf = keccak256(abi.encode(uint8(0), mmrProof.blockNumber, messagesRoot))</code> and <code>mmrRoot = MMRProof.computeRoot(mmrLeaf, mmrProof.proof, mmrProof.proofOrder)</code>.</li>
+<li>Check that <code>mmrRoot</code> is in <code>headerProof.header</code>'s digest as variant <code>0x02</code>, and that the header is finalized by <code>BeefyClient</code>, using the existing <code>Verification.verifyCommitment</code> logic. Revert with <code>InvalidProof</code> otherwise.</li>
+<li>Dispatch and emit <code>InboundMessageDispatched</code> exactly as <code>v2_submit</code> does.</li>
+</ol>
+<p>After the proof check the two entry points share the dispatch code, so command handling, gas checks and rewards are the same. <code>IGatewayV2</code> gets the new function. The change ships as a normal Gateway logic upgrade through the existing <code>Upgrade</code> command from Bridge Hub.</p>
+<p>The contract does not need to check that <code>mmrProof.blockNumber</code> is at most <code>headerProof.header.number</code>, or anything else about the leaf position. MMR membership under a root in a BEEFY-finalized header is enough, and the block number is part of the leaf hash, so a wrong value just fails the proof.</p>
+<h3 id="v1-messages"><a class="header" href="#v1-messages">V1 messages</a></h3>
+<p>V1 is deprecated and gets no MMR commitment. V1 messages committed in a header that is skipped under elastic scaling would be unprovable. So V1 outbound MUST be fully drained and closed (no new V1 commitments, all committed V1 messages delivered) before elastic scaling is enabled on Bridge Hub. The <code>Snowbridge</code> (V1) digest item can be removed at that point, or in a later upgrade.</p>
+<h3 id="rollout"><a class="header" href="#rollout">Rollout</a></h3>
+<ol>
+<li><strong>Bridge Hub runtime upgrade.</strong> Adds the MMR and starts adding <code>SnowbridgeV2Mmr</code> to every header. Existing digests are unchanged. Elastic scaling stays off.</li>
+<li><strong>Gateway upgrade.</strong> Adds <code>v2_submitMMR</code>. This can go before or after step 1. Until step 1 is live there is no MMR digest, so the new path cannot succeed.</li>
+<li><strong>Relayers</strong> switch to <code>v2_submitMMR</code> for messages committed after the MMR was activated, and keep <code>v2_submit</code> for messages from before. Messages committed before activation are all in non-skipped headers, because elastic scaling is still off, so the legacy proof always works for them.</li>
+<li><strong>Close V1</strong> (see above).</li>
+<li><strong>Enable elastic scaling</strong> on Bridge Hub.</li>
+</ol>
+<p>No migration of existing state is needed. The MMR starts empty, and leaf 0 is the first block after activation that commits messages.</p>
+<h2 id="drawbacks"><a class="header" href="#drawbacks">Drawbacks</a></h2>
+<ul>
+<li><strong>More Bridge Hub state and header size.</strong> A few hundred bytes of peaks in state, plus 35 bytes in every header (in <code>paras.heads</code> and in the header calldata on Ethereum, about 560 gas).</li>
+<li><strong>Bigger P→E proofs.</strong> A <code>v2_submitMMR</code> call carries about <code>log2(leaves) + peaks</code> extra hashes. With 10⁵ to 10⁶ leaves that is 18 to 22 hashes, about 10–15k gas of calldata and hashing, on top of a P→E dispatch that costs much more.</li>
+<li><strong>Proof generation needs MMR nodes.</strong> Relayers need access to the full MMR, through offchain indexing on the RPC node they use or by rebuilding it from events. This is a new operational dependency, though the same model already works for the BEEFY MMR.</li>
+<li><strong>Two V2 submit paths.</strong> For a while the Gateway accepts both the legacy and the MMR proof. They share the nonce bitmap, so this is safe, but it is more code to audit.</li>
+</ul>
+<h2 id="testing-security-and-privacy"><a class="header" href="#testing-security-and-privacy">Testing, Security, and Privacy</a></h2>
+<h3 id="testing"><a class="header" href="#testing">Testing</a></h3>
+<ul>
+<li><strong>Pallet unit tests:</strong> a leaf is appended only when <code>count &gt; 0</code>; the <code>SnowbridgeV2Mmr</code> digest is in every block after the first leaf, including blocks without messages; the root matches a reference <code>mmr-lib</code> Keccak MMR; historical proofs from <code>prove_message_mmr</code> verify against the root at <code>at_leaf_count</code>; weight bounds hold at large leaf counts.</li>
+<li><strong>Cross-language test vectors:</strong> Rust-generated (message, leaf proof, MMR proof, header) fixtures, checked by Foundry tests against <code>Verification</code> and <code>Gateway.v2_submitMMR</code>, as already done for the BEEFY and V2 commitment fixtures.</li>
+<li><strong>Foundry tests:</strong> valid proofs dispatch; a wrong digest variant, a tampered <code>blockNumber</code>, a wrong order bitfield or an oversized proof is rejected; a message dispatched through <code>v2_submit</code> cannot be replayed through <code>v2_submitMMR</code> and the other way round.</li>
+<li><strong>Integration (zombienet):</strong> run Bridge Hub with elastic scaling (velocity &gt; 1), commit messages in blocks known to be skipped from <code>paras.heads</code>, and relay them end to end using a later anchor header.</li>
+<li><strong>Fork tests</strong> of the upgraded Gateway against mainnet state, as for previous Gateway upgrades.</li>
+</ul>
+<h3 id="security"><a class="header" href="#security">Security</a></h3>
+<ul>
+<li><strong>Trust assumptions do not change.</strong> The MMR root is in a Bridge Hub header that is finalized through BEEFY, the same root of trust as today. Anything committed under that root was produced by Bridge Hub's state transition function, which validators check, in a block that is an ancestor of, or the same as, the finalized head.</li>
+<li><strong>Domain separation.</strong> Leaf preimages (96 bytes) and inner node preimages (64 bytes) differ in length, and the leaf includes a version byte. Faking an MMR leaf would take a Keccak256 second preimage.</li>
+<li><strong>Replay.</strong> Both submit paths use the same <code>inboundNonce</code> bitmap.</li>
+<li><strong>Liveness.</strong> The root MUST be added to every block. A bug that leaves it out of some blocks only hurts liveness (relayers wait for or pick a header that has it), not safety. Tests should cover this explicitly.</li>
+<li><strong>Implementation pitfalls.</strong> The node merging and peak bagging order on Bridge Hub must match what relayers turn into <code>proofOrder</code>. A mismatch fails safe (proofs are rejected) but stops P→E delivery, so the cross-language fixtures are required before release.</li>
+</ul>
+<h3 id="privacy"><a class="header" href="#privacy">Privacy</a></h3>
+<p>No impact. All committed data is already public.</p>
+<h2 id="performance-ergonomics-and-compatibility"><a class="header" href="#performance-ergonomics-and-compatibility">Performance, Ergonomics, and Compatibility</a></h2>
+<h3 id="performance"><a class="header" href="#performance">Performance</a></h3>
+<p>Bridge Hub does O(log n) extra work per block that commits messages, and O(1) extra work per block that does not. On Ethereum, a P→E dispatch costs about 10–15k more gas than the legacy path, and that cost no longer depends on how many Bridge Hub blocks were skipped. This is what makes higher Bridge Hub throughput through elastic scaling possible without breaking P→E delivery.</p>
+<h3 id="ergonomics"><a class="header" href="#ergonomics">Ergonomics</a></h3>
+<p>End users and integrators see no change. Relayers get a new proof shape and a new runtime API. They can always anchor to the most recently finalized Bridge Hub head they can prove, without looking for the exact header that committed a message.</p>
+<h3 id="compatibility"><a class="header" href="#compatibility">Compatibility</a></h3>
+<ul>
+<li><code>SnowbridgeDigestItem</code> gets a new variant at index 2. Existing variants and their encoding do not change. Decoders that only match variants 0 and 1, including the current Gateway, ignore it.</li>
+<li><code>v2_submit</code>, the <code>SnowbridgeV2</code> digest and the V1 path keep working.</li>
+<li>New pallet storage defaults to empty, so no state migration is needed.</li>
+<li>The new pallet event and runtime API method are additive.</li>
+</ul>
+<h2 id="prior-art-and-references"><a class="header" href="#prior-art-and-references">Prior Art and References</a></h2>
+<ul>
+<li>The relay chain BEEFY MMR (<code>pallet-mmr</code>, <code>pallet-beefy-mmr</code>) and its Ethereum verifier <code>MMRProof.sol</code> in the Snowbridge contracts, which this RFC reuses.</li>
+<li>Merkle Mountain Ranges: <a href="https://github.com/opentimestamps/opentimestamps-server/blob/master/doc/merkle-mountain-range.md">Peter Todd, &quot;Merkle Mountain Ranges&quot;</a>, and <code>mmr-lib</code> as used by <code>sp-mmr-primitives</code>.</li>
+<li><a href="https://graypaper.com">JAM Gray Paper</a>, for the JAM execution model this RFC prepares Snowbridge for.</li>
+<li>Elastic scaling: <a href="./0103-introduce-core-index-commitment.html">RFC-0103, Introduce core index commitment</a> and the Polkadot SDK elastic scaling guide.</li>
+<li>Snowbridge V2 outbound queue: <code>bridges/snowbridge/pallets/outbound-queue-v2</code> in the Polkadot SDK.</li>
+</ul>
+<h2 id="unresolved-questions"><a class="header" href="#unresolved-questions">Unresolved Questions</a></h2>
+<ul>
+<li><strong>MMR node availability.</strong> Should all MMR nodes also be kept in on-chain state, so proof generation does not depend on offchain indexing? At current V2 volume, tens of thousands of message-carrying blocks over two years, this is only a few MB. But it is unbounded growth in Bridge Hub state. The current draft keeps only the peaks on-chain.</li>
+<li><strong>Leaf granularity.</strong> One leaf per message-carrying block, as proposed, keeps the existing per-block tree and its <code>prove_message</code> API. One leaf per message would remove a proof layer but needs more appends per block. The draft keeps one leaf per block.</li>
+<li><strong>Retiring the <code>SnowbridgeV2</code> digest.</strong> Once all relayers use the MMR path, should the per-block <code>SnowbridgeV2</code> digest and <code>v2_submit</code> be deprecated? Keeping them is cheap, but removing them shrinks the audit surface.</li>
+</ul>
+<h3 id="alternative-considered-walking-parent-hashes-back-from-a-provable-head"><a class="header" href="#alternative-considered-walking-parent-hashes-back-from-a-provable-head">Alternative considered: walking parent hashes back from a provable head</a></h3>
+<p>Instead of adding an MMR, the Gateway could accept a chain of Bridge Hub headers <code>[h_k, h_k+1, …, h_n]</code>. Here <code>h_k</code> contains the existing <code>SnowbridgeV2</code> commitment, <code>h_n</code> is a head provable in <code>paras.heads</code> (the nearest later relay block where Bridge Hub's head changed), and each <code>h_i+1.parentHash == blake2_256(SCALE(h_i))</code>. The contract would check the links and then verify <code>h_n</code> with the existing header proof.</p>
+<p>Advantages:</p>
+<ul>
+<li>No Bridge Hub runtime change, no new digest and no new state. The change is contained in the Gateway.</li>
+<li>Relayers already fetch and encode Bridge Hub headers.</li>
+</ul>
+<p>Disadvantages:</p>
+<ul>
+<li><strong>Cost grows with the number of skipped headers.</strong> Each extra header is about 250–600 bytes of calldata plus a Blake2b-256 hash done through the <code>BLAKE2F</code> precompile (EIP-152), roughly 10–15k gas per header. With elastic scaling the gap is usually <code>velocity - 1</code> headers, but there is no hard bound: missed inclusions and JAM's different head recording can make it larger.</li>
+<li><strong>Blake2b-256 on the EVM.</strong> This needs a correct Blake2b implementation on top of <code>BLAKE2F</code>, which is new security-critical code.</li>
+<li><strong>Exact header re-encoding.</strong> Every skipped header has to be SCALE-encoded exactly on Ethereum, including every digest item kind that can appear. <code>encodeDigestItem</code> reverts on unknown kinds, so a future digest kind on Bridge Hub would break P→E delivery until a Gateway upgrade. Today this only affects the one committing header. With walk-back it affects every header in the gap.</li>
+<li>It does not give the &quot;prove against any recent header&quot; property that JAM needs. Under JAM the gap between the committing header and a provable one has no known bound, so the gas cost of a walk-back proof has no bound either.</li>
+</ul>
+<p>The MMR design is preferred because its cost is logarithmic and independent of the gap, and it does not need Blake2 on Ethereum. The walk-back approach is still a workable fallback if Bridge Hub runtime changes are not wanted, or as a short-term measure.</p>
+<p>Other options were rejected early. Proving the commitment from Bridge Hub state through a storage proof needs Blake2 trie proofs on Ethereum. Having the relay chain record every included candidate head in the BEEFY leaf is a relay chain change outside Snowbridge's scope, and does not carry over to JAM.</p>
+<h2 id="future-directions-and-related-material"><a class="header" href="#future-directions-and-related-material">Future Directions and Related Material</a></h2>
+<ul>
+<li><strong>JAM finality proof.</strong> This RFC makes the message commitment scheme independent of how Bridge Hub heads are recorded. A follow-up RFC will define the JAM-side outer proof (Bridge Hub header or state commitment → JAM finality → Ethereum light client) that replaces the <code>paras.heads</code> + BEEFY MMR step. The MMR, leaf format and <code>v2_submitMMR</code> message path defined here are designed to stay unchanged across that switch. Only <code>headerProof</code> changes.</li>
+<li><strong>Inbound (E→P) symmetry.</strong> No change is needed. E→P verification uses the Ethereum beacon light client and does not depend on Bridge Hub headers.</li>
+<li><strong>Removing legacy paths.</strong> After V1 is closed and relayers have moved over, the <code>Snowbridge</code> and <code>SnowbridgeV2</code> digest items and <code>v1_submit</code>/<code>v2_submit</code> can be retired in a later upgrade.</li>
+<li><strong>Related RFCs:</strong> <a href="./0166-snowbridge-emergency-pause-pallet.html">RFC-0166, Snowbridge Emergency Pause Pallet</a> and <a href="./0167-snowbridge-circuit-breakers.html">RFC-0167, Snowbridge Circuit Breakers</a>. An emergency halt that holds outbound messages uncommitted does not interact with the MMR: held messages get a leaf when they are committed after resume.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../introduction.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="../proposed/0000-pq_accounts.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../introduction.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="../proposed/0000-pq_accounts.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr.min.js"></script>
+        <script src="../mark.min.js"></script>
+        <script src="../searcher.js"></script>
+
+        <script src="../clipboard.min.js"></script>
+        <script src="../highlight.js"></script>
+        <script src="../book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+    </div>
+    </body>
+</html>
