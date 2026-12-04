@@ -104,17 +104,17 @@ It is added as `DigestItem::Other`, like the existing variants. Its encoding is 
   ```
 
   with `version = 0` and `messagesRoot` the same root that is put in the `SnowbridgeV2` digest of block `k`. The preimage is 33 bytes: the version byte followed by the root. The version byte leaves room to change the leaf format later. The leaf holds no block number or position, because the Gateway never uses them (see [Proof soundness](#proof-soundness)). The `MessagesCommittedToMmr` event gives relayers the block for each leaf. A test vector will be added to this RFC with the reference implementation.
-* **Hashing and node merging.** The MMR MUST use Keccak256 and the same node merging and peak bagging as the relay chain BEEFY MMR. That means `mmr-lib`'s `merge(left, right) = H(left ++ right)` and right-to-left peak bagging, `merge_peaks(right, left) = H(right ++ left)`. Proofs then reduce to an ordered list of siblings with order bits, which the existing `MMRProof.sol` library already checks for the BEEFY MMR. `pallet-mmr` keeps its `Merge` implementation and storage adaptor in a private module, so the pallet needs its own (small) implementation on top of `mmr-lib`. A cross-check test vector against the relay chain BEEFY MMR is required.
-* **Append rule.** In `commit()`, when at least one message was committed in the block (`count > 0`), the pallet appends `leaf_k` to the MMR after building `messagesRoot`. Blocks without messages do not add a leaf.
-* **Root in every block.** From the first appended leaf on, `on_finalize` MUST add `SnowbridgeV2Mmr(mmr_root)` to the header digest of **every** Bridge Hub block, including blocks that commit no messages. This is the key property: whichever header ends up in `paras.heads` carries the current root, and proves every earlier commitment. If the root were only added in blocks with messages, a quiet block could become the provable head and the problem would come back.
+* **Hashing and node merging.** The MMR merge, peak bagging and leaf hash MUST use Keccak256 directly, whatever the pallet's configured `T::Hashing` is. They MUST use the same node merging and peak bagging as the relay chain BEEFY MMR. That means `mmr-lib`'s `merge(left, right) = H(left ++ right)` and right-to-left peak bagging, `merge_peaks(right, left) = H(right ++ left)`. Proofs then reduce to an ordered list of siblings with order bits, which the existing `MMRProof.sol` library already checks for the BEEFY MMR. `pallet-mmr` keeps its `Merge` implementation and storage adaptor in a private module, so the pallet needs its own implementation. Appending with peaks only is simple: pop and merge peaks while the low bits of the leaf count are 1, then push. Then bag right to left. `mmr-lib` SHOULD be used as a test oracle instead of being wired to a peaks-only storage adaptor. A cross-check test vector against the relay chain BEEFY MMR is required.
+* **Append rule.** In `commit()`, when at least one message was committed in the block (`count > 0`), the pallet appends `leaf_k` to the MMR after building `messagesRoot`. Blocks without messages do not add a leaf. Following `mmr-lib`, the root of a one-leaf MMR is the leaf itself, and with a single peak the root is that peak. No root exists while the MMR is empty, and no zero root is ever deposited.
+* **Root in every block.** From the first appended leaf on, `on_finalize` MUST add `SnowbridgeV2Mmr(mmr_root)` to the header digest of **every** Bridge Hub block, including blocks that commit no messages. This is the key property: whichever header ends up in `paras.heads` carries the current root, and proves every earlier commitment. If the root were only added in blocks with messages, a quiet block could become the provable head and the problem would come back. The root MUST also be added on every early-return path, while outbound processing is halted (RFC-0166), and in blocks running multi-block migrations.
 * **Ordering within a block.** If block `k` appends a leaf, the root added to block `k`'s digest MUST already include `leaf_k`. That way messages committed in a head block can be proven against that same head. In practice this means the append happens inside `commit()`, which runs from `on_finalize`, before the digest is added.
 * **On-chain storage.** The pallet stores:
   * `MmrLeafCount: u64`.
   * `MmrPeaks`: the current peaks, `popcount(leaf_count)` hashes. That is at most 64 for a `u64` count, and about 20 in practice.
   * `MmrRoot: H256`: the bagged root, recomputed only on append.
 
-  Blocks without messages read only `MmrRoot`, 32 bytes, and do no hashing. Inner nodes are not stored on-chain and are not written to the offchain database (see [Proof generation](#proof-generation)).
-* **Events.** A new event `MessagesCommittedToMmr { block_number, leaf_index, messages_root, mmr_root }` is emitted when a leaf is appended. The existing `MessagesCommitted` event stays the same, so indexers that use it are not affected.
+  Blocks without messages read only `MmrRoot`, 32 bytes, and do no hashing. At the end of every block, `MmrPeaks.len() == popcount(MmrLeafCount)` and `MmrRoot == bag(MmrPeaks)` MUST hold. MMR storage MUST NOT be reset or migrated. A future leaf format change appends new-version leaves to the same MMR. Inner nodes are not stored on-chain and are not written to the offchain database (see [Proof generation](#proof-generation)).
+* **Events.** A new event `MessagesCommittedToMmr { block_number, leaf_index, messages_root, mmr_root, prev_leaf_block }` is emitted when a leaf is appended. `prev_leaf_block` is the block number of the previous leaf, `None` for leaf 0. It is kept in a `MmrLastLeafBlock` storage value. With it, relayers can walk the leaf history backwards from any block without scanning every block. The existing `MessagesCommitted` event stays the same, so indexers that use it are not affected.
 
 #### Proof generation
 
@@ -129,7 +129,7 @@ To let relayers check a rebuild, `OutboundQueueV2Api` is bumped to the next `api
 fn mmr_state() -> MmrState; // struct MmrState { leaf_count: u64, root: H256 }
 ```
 
-A relayer queries `mmr_state` at the anchor block and compares it with its rebuilt MMR before submitting. The existing `prove_message(leaf_index)` is unchanged. It still has to be called at the committing block `k`'s state, because `Messages` is cleared in the next block's `on_initialize`. Relayers therefore need access to historical state for block `k`, as they do today, but the gap between `k` and the anchor can now be much larger.
+A relayer queries `mmr_state` at the anchor block and compares it with its rebuilt MMR before submitting. The existing `prove_message(leaf_index)` is unchanged. It still has to be called at the committing block `k`'s state, because `Messages` is cleared in the next block's `on_initialize`. Events are stored in state, so rebuilding and `prove_message` both need historical state. Relayers MUST have access to an archive node or an equivalent indexer covering the history since activation. Under elastic scaling the default pruning window of 256 blocks covers only a few minutes.
 
 #### Weight and PoV
 
@@ -170,7 +170,7 @@ function v2_submitMMR(
 
 It MUST:
 
-1. Apply every pre-dispatch check that `v2_submit` applies, in the same order. This includes the Gateway operating-mode check required by [RFC-0166](./0166-snowbridge-emergency-pause-pallet.md) and the release and mint accounting of the Gateway circuit breaker in [RFC-0167](./0167-snowbridge-circuit-breakers.md), if those are deployed. Implementations SHOULD put these checks in code shared by both entry points, so they cannot drift apart. Otherwise `v2_submitMMR` would become a way around a halt or a breaker.
+1. Apply every pre-dispatch check that `v2_submit` applies, in the same order. The Gateway checks from [RFC-0166](./0166-snowbridge-emergency-pause-pallet.md) (emergency pause) and [RFC-0167](./0167-snowbridge-circuit-breakers.md) (circuit breakers), and any per-message state they keep, are defined in those RFCs. Those RFCs need to cover `v2_submitMMR` as well as `v2_submit`.
 2. Revert with `InvalidNonce` if `message.nonce` is already set in `inboundNonce`, then set it. The bitmap is the one `v2_submit` uses, so a message can be dispatched only once whichever path is used.
 3. Compute `messagesRoot = MerkleProof.processProof(leafProof, keccak256(abi.encode(message)))`, as `v2_submit` does.
 4. Compute `mmrLeaf = keccak256(abi.encodePacked(uint8(0), messagesRoot))` and `mmrRoot = MMRProof.computeRoot(mmrLeaf, mmrProof.proof, mmrProof.proofOrder)`.
@@ -183,12 +183,17 @@ After the proof check the two entry points share the dispatch code, so command h
 
 The Gateway only needs to know that a message is authentic. It never uses where the message sits in either tree, and it deduplicates dispatch by nonce. So the MMR does not need to separate leaves from inner nodes, and it does not need to commit to its size or leaf count.
 
-The two proofs together form one chain of `H(acc ‖ sibling)` steps, starting at `keccak256(abi.encode(message))` and ending at the root in the digest. Every value on a chain that ends at an honest root must be an honest node, unless someone finds a Keccak256 collision. So the starting hash must equal some honest hash X. Every inner node of both trees, and every bagged peak, has a 64-byte preimage. The ABI encoding of an `InboundMessage` is always at least 192 bytes. So X must be an honest message leaf, and the message is an honest message, unless someone finds a Keccak256 second preimage. A relayer can shorten or reshape the path, for example by treating an inner node as a leaf. That only proves an honest message at a misleading position, and nothing reads the position. Unused high bits of `proofOrder` make the calldata malleable for the same reason.
+The two proofs together form one chain of `H(acc ‖ sibling)` steps, starting at `keccak256(abi.encode(message))` and ending at the root in the digest. Every value on a chain that ends at an honest root must be an honest node, unless someone finds a Keccak256 collision. So the starting hash must equal some honest hash X. Every inner node of both trees, and every bagged peak, has a 64-byte preimage. The ABI encoding of an `InboundMessage` is always at least 192 bytes. So X must be an honest message leaf, and the message is an honest message, unless someone finds a Keccak256 collision. Collision resistance, not just second-preimage resistance, is the property relied on, because an attacker can choose the contents of honest messages. A relayer can shorten or reshape the path, for example by treating an inner node as a leaf. That only proves an honest message at a misleading position, and nothing reads the position. Unused high bits of `proofOrder` make the calldata malleable for the same reason.
 
 This argument holds only while two rules hold:
 
-* The Gateway MUST NOT give any meaning to where a leaf sits: its index, the block it came from, or the shape of its path.
-* The preimage of a message leaf MUST NOT be exactly 64 bytes.
+* The Gateway MUST NOT give any meaning to where a leaf sits: its index, the block it came from, or the shape of its path. A committed message can be revoked only by its nonce.
+* Every Keccak256 input in the message tree, the MMR and the peak bagging MUST be exactly one of:
+  * the ABI encoding of an `InboundMessage`, which is at least 192 bytes and a multiple of 32;
+  * exactly 64 bytes, two child hashes;
+  * exactly 33 bytes, `0x00 ‖ messagesRoot`.
+
+  A new message format or leaf version MUST keep its preimage length out of the other two classes. For example, `abi.encode(uint8, bytes32)` is 64 bytes and would break the rule, which is why the leaf uses `encodePacked`.
 
 The leaf's version byte is not needed for soundness. It is there for versioning, and as an extra safeguard. If a future feature needs positions, for example consistency proofs between cached roots or leaf ordering, it MUST introduce a new leaf or root version that separates leaves from nodes and commits to the leaf count.
 
@@ -203,22 +208,20 @@ If JAM only exposes a Bridge Hub state root, the root can be read from the `MmrR
 
 ### V1 messages
 
-V1 is deprecated and gets no MMR commitment. V1 messages committed in a header that is skipped under elastic scaling would be unprovable. V1 Gateway nonces are sequential per channel, so one unprovable V1 message would also block every later message on that channel. Therefore V1 outbound MUST be closed and drained before elastic scaling is enabled on Bridge Hub:
+V1 is deprecated and gets no MMR commitment. V1 messages committed in a header that is skipped under elastic scaling would be unprovable. V1 Gateway nonces are sequential per channel, so one unprovable V1 message would also block every later message on that channel.
 
-1. Stop new V1 exports: route Asset Hub frontends to V2 only, and set the V1 outbound queue `OperatingMode` to halted with `snowbridge-pallet-outbound-queue::set_operating_mode`.
-2. Confirm that all V1 messages are delivered by comparing, for every V1 channel, the Bridge Hub outbound nonce with the Gateway's inbound nonce.
-3. Confirm that every governance command still needed, including the Gateway `Upgrade` and `SetOperatingMode`, is available through `snowbridge-pallet-system-v2`. It already provides `upgrade` and `set_operating_mode`.
-
-The `Snowbridge` (V1) digest item can be removed then, or in a later upgrade.
+This RFC assumes the V1 path is fully deprecated before elastic scaling or JAM is enabled on Bridge Hub. Every V1 channel, including the primary governance channel, is set to a paused operating mode, all committed V1 messages are delivered, and no new V1 messages can be committed. The V1 pallets may stay in the runtime. Governance commands, including the Gateway `Upgrade` and `SetOperatingMode`, go through `snowbridge-pallet-system-v2`, which already provides `upgrade` and `set_operating_mode`. The V1 outbound queue's own halt exempts the primary governance channel, so the deprecation has to close that channel too. The `Snowbridge` (V1) digest item can be removed then, or in a later upgrade.
 
 ### Rollout
 
 1. **Testnet.** Deploy everything below on Westend (and Paseo) first, including an elastic scaling trial on the testnet Bridge Hub.
 2. **Bridge Hub runtime upgrade.** Adds the MMR and starts adding `SnowbridgeV2Mmr` to every header. Existing digests are unchanged. Elastic scaling stays off.
 3. **Gateway upgrade.** Adds `v2_submitMMR`. This can go before or after step 2. Until step 2 is live there is no MMR digest, so the new path cannot succeed.
-4. **Relayers** use `v2_submitMMR` for a message if and only if its committing block emitted `MessagesCommittedToMmr`, and use `v2_submit` otherwise. Messages committed before activation are all in non-skipped headers, because elastic scaling is still off, so the legacy proof always works for them.
-5. **Close V1** (see above).
-6. **Enable elastic scaling** on Bridge Hub.
+4. **Relayers** use `v2_submitMMR` for a message if and only if its committing block emitted `MessagesCommittedToMmr` and the Gateway exposes `v2_submitMMR`. Otherwise they use `v2_submit`, which is only valid while elastic scaling is off. Messages committed before activation are all in non-skipped headers, because elastic scaling is still off, so the legacy proof always works for them.
+5. **V1 fully deprecated** (see above).
+6. **Enable elastic scaling** on Bridge Hub, and later JAM.
+
+This RFC assumes every relayer, including those that deliver governance and emergency commands, has been updated to `v2_submitMMR`, and the Bridge Hub and Gateway changes are deployed, before step 6. After that, any P→E message, including an emergency `SetOperatingMode` or an `Upgrade`, can land in a skipped block and only be deliverable through `v2_submitMMR`.
 
 No migration of existing state is needed. The MMR starts empty, and leaf 0 is the first block after activation that commits messages.
 
@@ -263,8 +266,8 @@ The MMR design is preferred because its cost is logarithmic and independent of t
 
 * **More Bridge Hub state and header size.** A few hundred bytes of peaks and the root in state, plus 35 bytes in every header. Those bytes are in `paras.heads` and in the header calldata on Ethereum. ABI-encoded as a `DigestItem`, they add about 1.5–3k gas per submission, including the digest scan and header re-encoding. This applies to both `v2_submit` and `v2_submitMMR`.
 * **Bigger P→E proofs.** A `v2_submitMMR` call carries at most `⌊log2(leaves)⌋ + 2` extra hashes. With 10⁴ to 10⁶ leaves that is about 15 to 22 hashes, about 8–15k gas of calldata and hashing, on top of a P→E dispatch that costs much more. V2 has had about 28,000 transfers since launch, so 10⁴–10⁵ leaves is the realistic range for years.
-* **Proof generation needs history.** Relayers need the full history of `MessagesCommittedToMmr` events and historical state for the committing block (archive nodes or an indexer). This is a new operational dependency, and its gap from the anchor can be large.
-* **Two V2 submit paths.** For a while the Gateway accepts both the legacy and the MMR proof. They share the nonce bitmap and pre-dispatch checks, so this is safe, but it is more code to audit.
+* **Proof generation needs history.** Relayers need the full history of `MessagesCommittedToMmr` events and historical state for the committing block, from an archive node or an indexer. This is a new operational dependency.
+* **Two V2 submit paths.** For a while the Gateway accepts both the legacy and the MMR proof. They share the nonce bitmap, so this is safe, but it is more code to audit, and other Gateway features (RFC-0166, RFC-0167) have to cover both paths.
 
 ## Testing, Security, and Privacy
 
@@ -272,9 +275,10 @@ The MMR design is preferred because its cost is logarithmic and independent of t
 
 * **Pallet unit tests:**
   * a leaf is appended only when `count > 0`;
-  * the `SnowbridgeV2Mmr` digest is in every block after the first leaf, including blocks without messages, blocks where message processing yielded on `MaxMessagesPerBlock`, and runtime upgrade blocks;
+  * the `SnowbridgeV2Mmr` digest is in every block after the first leaf, exactly once, including blocks without messages, blocks where message processing yielded on `MaxMessagesPerBlock`, halted blocks, multi-block migration blocks and runtime upgrade blocks;
+  * the peak and root invariants hold at the end of every block;
   * the root in block `k` includes `leaf_k`;
-  * the root matches a reference `mmr-lib` Keccak MMR and a relay chain BEEFY MMR test vector;
+  * the root matches a reference `mmr-lib` Keccak MMR for every size from 1 to 2049, and a relay chain BEEFY MMR test vector;
   * `mmr_state` matches an MMR rebuilt from events;
   * weight bounds hold at large leaf counts.
 * **Cross-language test vectors:** Rust-generated (message, leaf proof, MMR proof, header) fixtures, checked by Foundry tests against `Verification` and `Gateway.v2_submitMMR`, as already done for the BEEFY and V2 commitment fixtures.
@@ -282,15 +286,22 @@ The MMR design is preferred because its cost is logarithmic and independent of t
   * valid proofs dispatch;
   * a wrong digest variant, a wrong leaf version, a wrong order bitfield or an oversized proof is rejected;
   * a message dispatched through `v2_submit` cannot be replayed through `v2_submitMMR`, and the other way round;
-  * `v2_submitMMR` respects the RFC-0166 operating mode and the RFC-0167 breaker exactly as `v2_submit` does.
+  * edge cases: a one-message block with a one-leaf MMR (both proofs empty), a leaf in the first peak and a leaf in the last peak;
+  * aliasing fuzzing: starting the proof at an inner node, an MMR leaf or a `messagesRoot` either reverts or dispatches an honest message.
 * **Integration (zombienet):** run Bridge Hub with elastic scaling (velocity > 1), commit messages in blocks known to be skipped from `paras.heads`, and relay them end to end using a later anchor header. This includes proofs rebuilt from events across a Bridge Hub runtime upgrade.
 * **Fork tests** of the upgraded Gateway against mainnet state, as for previous Gateway upgrades.
 
 ### Security
 
-* **Trust assumptions do not change.** The MMR root is in a Bridge Hub header that is finalized through BEEFY, the same root of trust as today. Anything committed under that root was produced by Bridge Hub's state transition function, which validators check, in a block that is an ancestor of, or the same as, the finalized head.
-* **Soundness without positions.** Forging a message needs a Keccak256 second preimage, because message-leaf preimages (at least 192 bytes) can never equal the 64-byte preimage of any inner node or bagged peak. This holds as long as the Gateway never uses leaf positions (see [Proof soundness](#proof-soundness)).
-* **Replay and halt bypass.** Both submit paths use the same `inboundNonce` bitmap and the same pre-dispatch checks (operating mode and circuit breaker).
+* **Trust assumptions do not change.** The MMR root is in a Bridge Hub header that is finalized through BEEFY, the same root of trust as today. Anything committed under that root was produced by Bridge Hub's state transition function, which validators check, in a block that is an ancestor of, or the same as, the finalized head. Under elastic scaling, `validate_block` executes every block in a candidate and each candidate is approval-checked, so skipped blocks are validated too.
+* **Assumptions shared with the existing paths:**
+  * The relay chain leaves para heads shorter than 64 bytes out of the para heads root (`MIN_PARA_HEAD_LEN`). The para heads tree has no leaf/node separation, so this filter is what stops a 64-byte head being passed off as an inner node. Any JAM outer proof MUST keep an equivalent separation.
+  * Bridge Hub head data is exactly the SCALE-encoded header, with no custom validation head data.
+  * Bridge Hub stays inside the relay chain's `MAX_PARA_HEADS` limit.
+  * `Verification.encodeDigestItem` supports every digest kind that can appear in an anchor header, including the pre-runtime items added by elastic scaling.
+* **Soundness without positions.** Forging a message needs a Keccak256 collision, because the preimage lengths of message leaves, inner nodes and MMR leaves never overlap. This holds as long as the Gateway never uses leaf positions (see [Proof soundness](#proof-soundness)).
+* **Replay.** Both submit paths use the same `inboundNonce` bitmap, set before dispatch, and both are `nonreentrant`.
+* **Revocation.** A committed message stays provable forever from any later anchor, as it already does today through the BEEFY MMR history. It can only be revoked by its nonce.
 * **Digest invariant.** Any runtime-deposited `DigestItem::Other` of 33 bytes starting with `0x02` is treated as an MMR root. Only the runtime can deposit digest logs, and no other Bridge Hub pallet produces such an item today. Future pallets MUST NOT produce one.
 * **Liveness.** A bug that leaves the root out of some blocks only hurts liveness (relayers wait for or pick a header that has it), not safety.
 * **Implementation pitfalls.** The node merging and peak bagging order on Bridge Hub must match what relayers turn into `proofOrder`. A mismatch fails safe (proofs are rejected) but stops P→E delivery, so the cross-language fixtures are required before release.
@@ -334,7 +345,7 @@ End users and integrators see no change. Relayers get a new proof shape and a ne
 * **On-chain inner nodes.** Should inner nodes also be kept on-chain (about two hashes per leaf), so a runtime API can serve proofs directly and relayers need no event history? At realistic volume this is a few MB, but it is unbounded state growth. The draft keeps only peaks and root on-chain.
 * **Leaf granularity.** One leaf per message-carrying block, as proposed, keeps the existing per-block tree and its `prove_message` API. One leaf per message would remove a proof layer but needs more appends per block.
 * **Single combined proof.** OZ sorted-pair hashing is `H(min ‖ max)`, which can be expressed as order bits. If the MMR leaf were `messagesRoot` itself, without the version prefix, `leafProof` and `mmrProof` would merge into one simplified proof checked by the existing `MMRProof.verifyLeafProof` against the root read from the digest. This is equally sound (see [Proof soundness](#proof-soundness)) and has a simpler interface, but it gives up the leaf version byte.
-* **V1 closure timeline.** Elastic scaling on Bridge Hub cannot be enabled until V1 is closed and drained. That timeline is set by the separate V1 deprecation work.
+* **V1 deprecation timeline.** Elastic scaling on Bridge Hub cannot be enabled until V1 is fully deprecated (see [V1 messages](#v1-messages)). That timeline is set by the separate V1 deprecation work.
 * **Retiring the `SnowbridgeV2` digest.** Once all relayers use the MMR path, should the per-block `SnowbridgeV2` digest and `v2_submit` be deprecated? Keeping them is cheap, but removing them shrinks the audit surface.
 
 ## Future Directions and Related Material
@@ -343,6 +354,8 @@ End users and integrators see no change. Relayers get a new proof shape and a ne
 * **Anchor caching and batching on Ethereum.** The Gateway could store verified MMR roots, so later submissions skip the header and BEEFY proofs, and could accept several messages under one anchor in a single call.
 * **Inbound (E→P) symmetry.** No change is needed. E→P verification uses the Ethereum beacon light client and does not depend on Bridge Hub headers.
 * **Removing legacy paths.** After V1 is closed and relayers have moved over, the `Snowbridge` and `SnowbridgeV2` digest items and `v1_submit`/`v2_submit` can be retired in a later upgrade.
+* **Dispatch monitoring.** A watcher that checks every `InboundMessageDispatched(nonce, topic)` on Ethereum against `MessageAccepted` and `PendingOrders` on Bridge Hub would shorten the time to detect an exploit for the RFC-0166 halt. This applies to both submit paths.
+* **Binding `rewardAddress`.** `rewardAddress` is not bound to the submitter, so the delivery reward can be front-run. This is the same on both paths and already the case today. A later version could bind it to `msg.sender` or rely on private order flow.
 * **Related RFCs:**
-  * [RFC-0166, Snowbridge Emergency Pause Pallet](./0166-snowbridge-emergency-pause-pallet.md). Its Bridge Hub hold keeps outbound messages uncommitted, so they get new nonces and new MMR leaves when committed after resume. Its Gateway operating-mode check MUST also apply to `v2_submitMMR` (see [Gateway](#gateway)).
-  * [RFC-0167, Snowbridge Circuit Breakers](./0167-snowbridge-circuit-breakers.md). The Gateway breaker MUST count releases on both submit paths. Messages held by a breaker are easy to retry later through the MMR path, because any newer anchor works.
+  * [RFC-0166, Snowbridge Emergency Pause Pallet](./0166-snowbridge-emergency-pause-pallet.md). Its Bridge Hub hold keeps outbound messages uncommitted, so they get new nonces and new MMR leaves when committed after resume. Its Gateway operating-mode check, and the exemption for the command that resumes the bridge, are defined there and need to cover `v2_submitMMR`.
+  * [RFC-0167, Snowbridge Circuit Breakers](./0167-snowbridge-circuit-breakers.md). Its Gateway breaker state (held, queued, released and dropped transfers) is defined there and needs to cover both submit paths. We recommend keying that state by `message.nonce`, never by roots, headers or proof data, and enforcing a drop by marking the nonce as used. Otherwise a transfer dropped on one path could be released through the other.
